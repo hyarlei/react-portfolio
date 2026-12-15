@@ -1,12 +1,14 @@
-import { motion } from 'framer-motion';
-import { useInView } from 'react-intersection-observer';
+import { motion } from "framer-motion";
+import { useInView } from "react-intersection-observer";
 
-const SectionHeader = ({ 
-  title, 
-  highlightedText, 
-  description, 
+const SectionHeader = ({
+  eyebrow,
+  title,
+  highlightedText,
+  description,
   centered = true,
-  className = "" 
+  light = false,
+  className = "",
 }) => {
   const [ref, inView] = useInView({
     triggerOnce: true,
@@ -14,39 +16,38 @@ const SectionHeader = ({
   });
 
   return (
-    <motion.div 
+    <motion.div
       ref={ref}
-      className={`${centered ? 'text-center' : 'text-left'} mb-16 ${className}`}
-      initial={{ opacity: 0, y: 50 }}
-      animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 50 }}
-      transition={{ duration: 0.8 }}
+      className={`${centered ? "text-center" : "text-left"} ${className}`}
+      initial={{ opacity: 0, y: 32 }}
+      animate={inView ? { opacity: 1, y: 0 } : {}}
+      transition={{ duration: 0.6, ease: "easeOut" }}
     >
-      <motion.h2 
-        className="text-4xl md:text-5xl font-bold text-white mb-4"
-        initial={{ opacity: 0, scale: 0.5 }}
-        animate={inView ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.5 }}
-        transition={{ duration: 0.8, delay: 0.2 }}
+      {eyebrow && (
+        <p className={light ? "eyebrow-light" : "eyebrow"}>{eyebrow}</p>
+      )}
+
+      <h2
+        className={`section-title mt-4 ${light ? "text-paper" : "text-ink"}`}
       >
-        {title}{' '}
-        <span className="gradient-text">{highlightedText}</span>
-      </motion.h2>
-      
+        {title}{" "}
+        {highlightedText && (
+          <span className="text-accent">{highlightedText}</span>
+        )}
+      </h2>
+
       {description && (
-        <motion.p 
-          className={`text-gray-400 text-lg leading-relaxed ${centered ? 'max-w-2xl mx-auto' : ''}`}
-          initial={{ opacity: 0 }}
-          animate={inView ? { opacity: 1 } : { opacity: 0 }}
-          transition={{ duration: 0.8, delay: 0.4 }}
+        <p
+          className={`mt-5 text-base leading-relaxed sm:text-lg ${
+            light ? "text-paper/60" : "text-muted"
+          } ${centered ? "mx-auto max-w-2xl" : "max-w-2xl"}`}
         >
           {description}
-        </motion.p>
+        </p>
       )}
-      
-      <motion.div 
-        className={`w-24 h-1 bg-gradient-to-r from-blue-400 to-purple-500 ${centered ? 'mx-auto' : ''} mt-6 rounded-full`}
-        initial={{ width: 0 }}
-        animate={inView ? { width: 96 } : { width: 0 }}
-        transition={{ duration: 0.8, delay: 0.6 }}
+
+      <div
+        className={`mt-7 h-px w-16 bg-accent ${centered ? "mx-auto" : ""}`}
       />
     </motion.div>
   );

@@ -1,5 +1,5 @@
-import { Helmet } from 'react-helmet';
-import { AppConfig } from '../config/appConfig';
+import { Helmet } from "react-helmet";
+import { AppConfig } from "../config/appConfig";
 
 const SEO = ({ title, description, keywords }) => {
   const metaTitle = title || AppConfig.siteMetadata.title;
@@ -8,24 +8,18 @@ const SEO = ({ title, description, keywords }) => {
 
   return (
     <Helmet>
-      {/* Meta tags básicas */}
       <title>{metaTitle}</title>
       <meta name="description" content={metaDescription} />
       <meta name="keywords" content={metaKeywords} />
-      
-      {/* Open Graph / Facebook */}
+
       <meta property="og:type" content="website" />
       <meta property="og:url" content={AppConfig.siteMetadata.siteUrl} />
       <meta property="og:title" content={metaTitle} />
       <meta property="og:description" content={metaDescription} />
-      <meta property="og:image" content={`${AppConfig.siteMetadata.siteUrl}/og-image.jpg`} />
-      
-      {/* Twitter */}
-      <meta name="twitter:card" content="summary_large_image" />
-      <meta name="twitter:url" content={AppConfig.siteMetadata.siteUrl} />
+
+      <meta name="twitter:card" content="summary" />
       <meta name="twitter:title" content={metaTitle} />
       <meta name="twitter:description" content={metaDescription} />
-      <meta name="twitter:image" content={`${AppConfig.siteMetadata.siteUrl}/twitter-image.jpg`} />
     </Helmet>
   );
 };

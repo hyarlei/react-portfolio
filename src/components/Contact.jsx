@@ -1,293 +1,206 @@
-import { motion } from 'framer-motion';
-import { useState } from 'react';
-import { toast, Toaster } from 'react-hot-toast';
-import { useTranslation } from 'react-i18next';
-import { FaEnvelope, FaPaperPlane } from 'react-icons/fa';
-import { useInView } from 'react-intersection-observer';
-import { contactInfo } from '../data/contactData';
-import SectionHeader from './ui/SectionHeader';
+import { motion } from "framer-motion";
+import { useState } from "react";
+import { toast, Toaster } from "react-hot-toast";
+import { useTranslation } from "react-i18next";
+import { FaArrowRight, FaEnvelope, FaPaperPlane } from "react-icons/fa";
+import { AppConfig } from "../config/appConfig";
+import { contactInfo } from "../data/contactData";
+import SectionHeader from "./ui/SectionHeader";
 
 const Contact = () => {
   const { t } = useTranslation();
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    message: ''
-  });
+  const [formData, setFormData] = useState({ name: "", email: "", message: "" });
   const [isSubmitting, setIsSubmitting] = useState(false);
-  
-  const [ref, inView] = useInView({
-    triggerOnce: true,
-    threshold: 0.1,
-  });
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        delayChildren: 0.3,
-        staggerChildren: 0.2
-      }
-    }
+  const handleInputChange = (event) => {
+    const { name, value } = event.target;
+    setFormData((previous) => ({ ...previous, [name]: value }));
   };
 
-  const itemVariants = {
-    hidden: { y: 20, opacity: 0 },
-    visible: {
-      y: 0,
-      opacity: 1,
-      transition: {
-        duration: 0.6,
-        ease: "easeOut"
-      }
-    }
-  };
-
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: value
-    }));
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setIsSubmitting(true);
+  const handleSubmit = async (event) => {
+    event.preventDefault();
 
     const { name, email, message } = formData;
 
     if (!name || !email || !message) {
-      toast.error("Por favor, preencha todos os campos!");
-      setIsSubmitting(false);
+      toast.error(t("formErrorName"));
       return;
     }
 
     if (!/\S+@\S+\.\S+/.test(email)) {
-      toast.error("Por favor, insira um email válido!");
-      setIsSubmitting(false);
+      toast.error(t("formErrorEmail"));
       return;
     }
 
+    setIsSubmitting(true);
+
     try {
-      const response = await fetch("https://getform.io/f/e36b057a-59af-4ec0-a66f-52bcd13b14e9", {
+      const response = await fetch(AppConfig.api.formSubmissionUrl, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(formData)
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
       });
 
-      if (response.ok) {
-        toast.success("Mensagem enviada com sucesso! 🚀");
-        setFormData({ name: '', email: '', message: '' });
-      } else {
-        toast.error("Erro ao enviar mensagem. Tente novamente!");
-      }
-    } catch (error) {
-      toast.error("Erro ao enviar mensagem. Verifique sua conexão!");
+      if (!response.ok) throw new Error("Request failed");
+
+      toast.success(t("formSuccess"));
+      setFormData({ name: "", email: "", message: "" });
+    } catch {
+      toast.error(t("formErrorGeneric"));
     } finally {
       setIsSubmitting(false);
     }
   };
 
+  const fieldClass =
+    "w-full rounded-xl border border-paper/10 bg-paper/[0.04] px-4 py-3.5 text-sm text-paper outline-none transition-colors placeholder:text-paper/30 focus:border-accent";
+
   return (
-    <section
-      name="contact"
-      className="min-h-screen bg-gradient-to-b from-black via-gray-900 to-gray-950 py-20 relative overflow-hidden"
-      ref={ref}
-    >
-      <Toaster 
+    <section name="contact" className="dark-section section-spacing">
+      <Toaster
         position="top-right"
         toastOptions={{
           duration: 4000,
           style: {
-            background: '#1f2937',
-            color: '#ffffff',
-            border: '1px solid #374151'
-          }
+            background: "#12161c",
+            color: "#fffdf8",
+            border: "1px solid rgba(255,253,248,0.12)",
+          },
         }}
       />
 
-      <div className="absolute inset-0 opacity-20">
-        <motion.div 
-          className="absolute top-20 left-10 w-60 h-60 bg-blue-600/10 rounded-full blur-3xl"
-          animate={{
-            scale: [1, 1.2, 1],
-            opacity: [0.3, 0.5, 0.3],
-          }}
-          transition={{
-            duration: 5,
-            repeat: Infinity,
-            ease: "easeInOut"
-          }}
-        />
-        <motion.div 
-          className="absolute bottom-20 right-20 w-60 h-60 bg-purple-600/10 rounded-full blur-3xl"
-          animate={{
-            scale: [1.2, 1, 1.2],
-            opacity: [0.2, 0.4, 0.2],
-          }}
-          transition={{
-            duration: 6,
-            repeat: Infinity,
-            ease: "easeInOut",
-            delay: 1
-          }}
-        />
-      </div>
-
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
+      <div className="container-shell">
         <SectionHeader
+          light
+          eyebrow={t("contactEyebrow")}
           title={t("contactTitle")}
           highlightedText={t("contactTitle1")}
           description={t("contactDescription")}
+          centered={false}
         />
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-          
-          <motion.div 
-            className="space-y-8"
-            variants={containerVariants}
-            initial="hidden"
-            animate={inView ? "visible" : "hidden"}
+        <div className="mt-14 grid gap-10 lg:grid-cols-2 lg:gap-14">
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.6 }}
           >
-            <motion.div variants={itemVariants}>
-              <h3 className="text-2xl font-bold text-white mb-6 flex items-center">
-                <FaEnvelope className="mr-3 text-blue-400" />
-                {t('contactTitle2')}
+            <div className="flex items-center gap-3">
+              <FaEnvelope className="text-accent" size={19} />
+              <h3 className="font-display text-xl font-semibold text-paper">
+                {t("contactChannels")}
               </h3>
-              <p className="text-gray-400 mb-8 leading-relaxed">
-                {t('Availability')}
-              </p>
-            </motion.div>
+            </div>
 
-            <div className="space-y-4">
+            <p className="mt-4 max-w-lg leading-relaxed text-paper/55">
+              {t("availabilityText")}
+            </p>
+
+            <div className="mt-8 space-y-3">
               {contactInfo.map((contact) => (
-                <motion.a
-                  key={contact.title}
+                <a
+                  key={contact.id}
                   href={contact.link}
-                  target="_blank"
+                  target={contact.link.startsWith("http") ? "_blank" : undefined}
                   rel="noopener noreferrer"
-                  className="block"
-                  variants={itemVariants}
-                  whileHover={{ scale: 1.02, x: 10 }}
-                  whileTap={{ scale: 0.98 }}
+                  className="card-dark group flex items-center gap-4 p-4 transition-colors hover:border-accent/40"
                 >
-                  <div className="bg-gray-900/60 backdrop-blur-lg border border-gray-800 rounded-xl p-6 hover:border-blue-500/30 transition-all duration-300 group">
-                    <div className="flex items-center space-x-4">
-                      <div className={`p-3 rounded-lg bg-gray-800/50 ${contact.color} group-hover:scale-110 transition-transform duration-300`}>
-                        <contact.icon size={24} />
-                      </div>
-                      <div>
-                        <h4 className="text-white font-semibold">{contact.title}</h4>
-                        <p className="text-gray-400 group-hover:text-gray-300 transition-colors duration-300">
-                          {contact.value}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </motion.a>
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-accent/10 text-accent">
+                    <contact.icon size={18} />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-xs text-paper/40">
+                      {contact.title}
+                    </span>
+                    <span className="block truncate text-sm text-paper/85 transition-colors group-hover:text-accent">
+                      {contact.value}
+                    </span>
+                  </span>
+                  <FaArrowRight
+                    size={14}
+                    className="ml-auto shrink-0 text-paper/25 transition-all group-hover:translate-x-1 group-hover:text-accent"
+                  />
+                </a>
               ))}
             </div>
 
-            <motion.div 
-              className="bg-gradient-to-r from-blue-900/20 to-purple-900/20 border border-blue-500/20 rounded-xl p-6 mt-8"
-              variants={itemVariants}
-              whileHover={{ scale: 1.02 }}
-            >
-              <div className="flex items-start space-x-3">
-                <div className="text-blue-400 mt-1">🚀</div>
-                <div>
-                  <h4 className="text-white font-semibold mb-2">{t('Availability1')}</h4>
-                  <p className="text-gray-400 text-sm">
-                    {t('Prase2')}
-                  </p>
-                </div>
-              </div>
-            </motion.div>
+            <p className="mt-6 font-mono text-[11px] uppercase tracking-wider text-paper/35">
+              {t("responseNote")}
+            </p>
           </motion.div>
 
-          <motion.div 
-            className="bg-gray-900/60 backdrop-blur-lg border border-gray-800 rounded-2xl p-8"
-            variants={itemVariants}
-            initial="hidden"
-            animate={inView ? "visible" : "hidden"}
-            whileHover={{ scale: 1.01 }}
+          <motion.form
+            onSubmit={handleSubmit}
+            className="card-dark p-6 sm:p-8"
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.6, delay: 0.1 }}
           >
-            <motion.h3 
-              className="text-2xl font-bold text-white mb-6 flex items-center"
-              variants={itemVariants}
-            >
-              <FaPaperPlane className="mr-3 text-purple-400" />
+            <h3 className="font-display text-xl font-semibold text-paper">
               {t("sendMessage")}
-            </motion.h3>
+            </h3>
 
-            <motion.form 
-              onSubmit={handleSubmit}
-              className="space-y-6"
-              variants={containerVariants}
-            >
-              <motion.div variants={itemVariants}>
-                <label className="block text-gray-300 text-sm font-medium mb-2">{t("enterName")}</label>
+            <div className="mt-7 space-y-5">
+              <div>
+                <label htmlFor="name" className="mb-2 block text-xs text-paper/50">
+                  {t("enterName")}
+                </label>
                 <input
+                  id="name"
                   type="text"
                   name="name"
                   value={formData.name}
                   onChange={handleInputChange}
                   placeholder="Ex: PagBank"
-                  className="w-full p-4 bg-black/40 border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all duration-300"
+                  className={fieldClass}
                   required
                 />
-              </motion.div>
+              </div>
 
-              <motion.div variants={itemVariants}>
-                <label className="block text-gray-300 text-sm font-medium mb-2">{t("yourEmail")}</label>
+              <div>
+                <label htmlFor="email" className="mb-2 block text-xs text-paper/50">
+                  {t("yourEmail")}
+                </label>
                 <input
+                  id="email"
                   type="email"
                   name="email"
                   value={formData.email}
                   onChange={handleInputChange}
-                  placeholder="email@empresa.com"
-                  className="w-full p-4 bg-black/40 border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all duration-300"
+                  placeholder="voce@empresa.com"
+                  className={fieldClass}
                   required
                 />
-              </motion.div>
+              </div>
 
-              <motion.div variants={itemVariants}>
-                <label className="block text-gray-300 text-sm font-medium mb-2">{t("yourMessage")}</label>
+              <div>
+                <label htmlFor="message" className="mb-2 block text-xs text-paper/50">
+                  {t("yourMessage")}
+                </label>
                 <textarea
+                  id="message"
                   name="message"
                   value={formData.message}
                   onChange={handleInputChange}
-                  rows="5"
+                  rows={4}
                   placeholder={t("message")}
-                  className="w-full p-4 bg-black/40 border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all duration-300 resize-none"
+                  className={`${fieldClass} resize-none`}
                   required
                 />
-              </motion.div>
+              </div>
 
-              <motion.button
+              <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full bg-gradient-to-r from-blue-600 to-purple-700 text-white py-4 px-8 rounded-lg font-semibold hover:from-blue-700 hover:to-purple-800 focus:outline-none focus:ring-2 focus:ring-blue-500/40 transition-all duration-300 flex items-center justify-center space-x-2 shadow-lg shadow-blue-900/20"
-                variants={itemVariants}
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
+                className="btn-primary w-full disabled:cursor-wait disabled:opacity-60"
               >
-                {isSubmitting ? (
-                  <span>Enviando...</span>
-                ) : (
-                  <>
-                    <FaPaperPlane />
-                    <span>{t("sendMessage1")}</span>
-                  </>
-                )}
-              </motion.button>
-            </motion.form>
-          </motion.div>
+                <FaPaperPlane size={15} />
+                {isSubmitting ? t("sending") : t("sendMessage1")}
+              </button>
+            </div>
+          </motion.form>
         </div>
       </div>
     </section>

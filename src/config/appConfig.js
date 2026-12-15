@@ -1,40 +1,30 @@
 /**
- * Configuração global do aplicativo
+ * Configuração global do aplicativo.
+ * Os dados básicos seguem o currículo em PDF.
  */
 
 export const AppConfig = {
-  // Informações básicas
-  name: "Hyarlei Silva",
-  title: "Full Stack Developer",
-  email: "hyarlei@exemplo.com",
-  
-  // Redes sociais
+  name: "Hyarlei Silva Freitas",
+  title: "Desenvolvedor Full Stack",
+  email: "hyarleysf@gmail.com",
+  phone: "(85) 99601-8321",
+  location: "Itapiúna, CE · Remoto",
+
   socialLinks: {
     github: "https://github.com/hyarlei",
-    linkedin: "https://linkedin.com/in/hyarlei",
-    twitter: "https://twitter.com/hyarlei",
+    linkedin: "https://www.linkedin.com/in/hyarlei-silva/",
   },
-  
-  // Configurações de API
+
   api: {
     formSubmissionUrl: "https://getform.io/f/e36b057a-59af-4ec0-a66f-52bcd13b14e9",
   },
-  
-  // Habilidades técnicas - podem ser exibidas em diferentes partes do site
-  skills: [
-    { name: "React", level: 90 },
-    { name: "TypeScript", level: 85 },
-    { name: "Node.js", level: 88 },
-    { name: "MongoDB", level: 80 },
-    { name: "PostgreSQL", level: 75 },
-    { name: "TailwindCSS", level: 95 },
-  ],
-  
-  // Configurações de metadados
+
   siteMetadata: {
-    title: "Hyarlei Silva | Full Stack Developer",
-    description: "Portfólio pessoal de Hyarlei Silva, desenvolvedor Full Stack com experiência em React, Node.js e TypeScript.",
+    title: "Hyarlei Silva | Desenvolvedor Full Stack",
+    description:
+      "Portfólio de Hyarlei Silva, desenvolvedor full stack com mais de 3 anos em Node.js, Nest.js, React e Next.js.",
     siteUrl: "https://hyarlei.dev",
-    keywords: "desenvolvedor, full stack, react, node.js, portfolio"
+    keywords:
+      "desenvolvedor, full stack, node.js, nest.js, react, next.js, typescript, portfólio",
   },
 };

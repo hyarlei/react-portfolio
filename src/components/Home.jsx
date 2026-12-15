@@ -1,9 +1,10 @@
 import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { FaCode, FaGithub, FaLinkedin } from "react-icons/fa";
-import { MdDownload, MdKeyboardArrowRight } from "react-icons/md";
+import { FaArrowDown, FaGithub, FaLinkedin } from "react-icons/fa";
+import { MdDownload } from "react-icons/md";
 import { Link } from "react-scroll";
+import { AppConfig } from "../config/appConfig";
 
 const Home = () => {
   const { t } = useTranslation();
@@ -12,251 +13,182 @@ const Home = () => {
   const fullText = t("fullStackDeveloper");
 
   useEffect(() => {
-    setDisplayText('');
+    setDisplayText("");
     setCurrentIndex(0);
   }, [fullText]);
 
   useEffect(() => {
+    if (currentIndex > fullText.length) return undefined;
+
     const timer = setTimeout(() => {
-      if (currentIndex < fullText.length) {
-        setDisplayText(fullText.slice(0, currentIndex + 1));
-        setCurrentIndex(currentIndex + 1);
-      }
-    }, 100);
+      setDisplayText(fullText.slice(0, currentIndex));
+      setCurrentIndex((index) => index + 1);
+    }, 70);
 
     return () => clearTimeout(timer);
   }, [currentIndex, fullText]);
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        delayChildren: 0.3,
-        staggerChildren: 0.2,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { y: 20, opacity: 0 },
-    visible: {
-      y: 0,
-      opacity: 1,
-      transition: {
-        duration: 0.8,
-        ease: "easeOut",
-      },
-    },
-  };
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      if (currentIndex < fullText.length) {
-        setDisplayText(fullText.slice(0, currentIndex + 1));
-        setCurrentIndex(currentIndex + 1);
-      }
-    }, 100);
-
-    return () => clearTimeout(timer);
-  }, [currentIndex, fullText]);
+  const facts = [
+    { value: "3+", label: t("yearsExp") },
+    { value: "05", label: t("companies") },
+    { value: "20%", label: t("betterDecisions") },
+    { value: "10h", label: t("savedWeekly") },
+  ];
 
   return (
-    <div
+    <section
       name="home"
-      className="relative min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-purple-900 overflow-hidden"
+      className="dark-section relative min-h-screen overflow-hidden"
     >
-      <div className="absolute inset-0">
-        <motion.div
-          className="absolute top-20 left-10 w-72 h-72 bg-blue-500/20 rounded-full blur-3xl"
-          animate={{
-            scale: [1, 1.2, 1],
-            opacity: [0.3, 0.6, 0.3],
-          }}
-          transition={{
-            duration: 4,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
-        />
-        <motion.div
-          className="absolute bottom-32 right-10 w-96 h-96 bg-purple-500/20 rounded-full blur-3xl"
-          animate={{
-            scale: [1.2, 1, 1.2],
-            opacity: [0.2, 0.5, 0.2],
-          }}
-          transition={{
-            duration: 5,
-            repeat: Infinity,
-            ease: "easeInOut",
-            delay: 1,
-          }}
-        />
-        <motion.div
-          className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-cyan-500/10 rounded-full blur-3xl"
-          animate={{
-            y: [-10, 10, -10],
-            scale: [1, 1.1, 1],
-          }}
-          transition={{
-            duration: 6,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
-        />
-      </div>
-
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgba(255,255,255,0.05)_1px,transparent_0)] bg-[size:40px_40px]"></div>
-
-      <div className="relative z-10 max-w-7xl mx-auto flex flex-col items-center justify-center min-h-screen px-4 md:flex-row">
-        <motion.div
-          className="flex flex-col justify-center h-full space-y-8"
-          variants={containerVariants}
-          initial="hidden"
-          animate="visible"
-        >
-          <motion.div
-            className="text-center md:text-left"
-            variants={itemVariants}
-          >
-            <motion.h1
-              className="text-lg md:text-xl text-blue-400 font-mono mb-2"
-              initial={{ opacity: 0, x: -50 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.8, delay: 0.2 }}
-            ></motion.h1>
-            <motion.h2
-              className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white leading-tight"
-              initial={{ opacity: 0, y: 50 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 1, delay: 0.4 }}
-            >
-              {" "}
-              <span className="gradient-text relative">
-                {displayText}
-              </span>
-            </motion.h2>
-          </motion.div>
-
-          <motion.div className="max-w-2xl" variants={itemVariants}>
-            <p className="text-gray-400 text-lg leading-relaxed text-center md:text-left">
-              {t("experienceDescription")}
-            </p>
-          </motion.div>
-
-          <motion.div
-            className="flex flex-col sm:flex-row gap-4 justify-center md:justify-start"
-            variants={itemVariants}
-          >
-            <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-              <Link
-                to="portfolio"
-                smooth
-                duration={500}
-                className="group glass-effect text-white px-8 py-4 rounded-xl flex items-center justify-center cursor-pointer hover:bg-white/20 transition-all duration-300 glow-effect"
-              >
-                <FaCode className="mr-2" />
-                {t("portfolio")}
-                <MdKeyboardArrowRight
-                  size={25}
-                  className="ml-2 group-hover:translate-x-2 transition-transform duration-300"
-                />
-              </Link>
-            </motion.div>
-
-            <motion.a
-              href="/resume.pdf"
-              download
-              className="group bg-white/10 border border-white/20 text-white px-8 py-4 rounded-xl flex items-center justify-center hover:bg-white/20 transition-all duration-300"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-            >
-              <MdDownload className="mr-2 group-hover:animate-bounce" />
-              Download CV
-            </motion.a>
-          </motion.div>
-
-          <motion.div
-            className="flex justify-center md:justify-start space-x-6 pt-4"
-            variants={itemVariants}
-          >
-            <motion.a
-              href="https://github.com/hyarlei"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-gray-400 hover:text-white hover:scale-110 transition-all duration-300"
-              whileHover={{ scale: 1.2, rotate: 5 }}
-              whileTap={{ scale: 0.9 }}
-            >
-              <FaGithub size={24} />
-            </motion.a>
-            <motion.a
-              href="https://www.linkedin.com/in/hyarlei-silva"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-gray-400 hover:text-blue-400 hover:scale-110 transition-all duration-300"
-              whileHover={{ scale: 1.2, rotate: -5 }}
-              whileTap={{ scale: 0.9 }}
-            >
-              <FaLinkedin size={24} />
-            </motion.a>
-          </motion.div>
-        </motion.div>
-
-        <motion.div
-          className="hidden lg:flex items-center justify-center mt-16 md:mt-0 md:ml-16"
-          initial={{ opacity: 0, x: 100 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 1, delay: 1 }}
-        >
-          <motion.div
-            className="glass-effect p-6 rounded-2xl font-mono text-sm text-green-400 max-w-md"
-            animate={{ y: [-10, 10, -10] }}
-            transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-            whileHover={{ scale: 1.05 }}
-          >
-            <div className="flex items-center mb-4">
-              <div className="flex space-x-2">
-                <div className="w-3 h-3 bg-red-500 rounded-full"></div>
-                <div className="w-3 h-3 bg-yellow-500 rounded-full"></div>
-                <div className="w-3 h-3 bg-green-500 rounded-full"></div>
-              </div>
-              <span className="ml-4 text-gray-400">portfolio.js</span>
-            </div>
-            <pre className="text-xs leading-relaxed">
-              {`const developer = {
-  name: "Hyarlei Silva",
-  stack: ["NodeJS", ".NET", "React"],
-  architecture: "Clean Code",
-  coffee: "☕ essential",
-  
-  deploy() {
-    return "Scalable & Secure 🚀";
-  }
-};
-
-console.log(developer.deploy());`}
-            </pre>
-          </motion.div>
-        </motion.div>
-      </div>
-
+      <div className="hero-grid absolute inset-0" aria-hidden="true" />
       <motion.div
-        className="absolute bottom-8 left-1/2 transform -translate-x-1/2"
-        animate={{ y: [0, 10, 0] }}
-        transition={{ duration: 2, repeat: Infinity }}
-      >
-        <Link to="about" smooth duration={500} className="cursor-pointer">
-          <div className="w-6 h-10 border-2 border-white/30 rounded-full flex justify-center">
-            <motion.div
-              className="w-1 h-3 bg-white/60 rounded-full mt-2"
-              animate={{ opacity: [0.3, 1, 0.3] }}
-              transition={{ duration: 1.5, repeat: Infinity }}
+        className="absolute -left-24 top-1/4 h-80 w-80 rounded-full bg-accent/20 blur-[120px]"
+        animate={{ scale: [1, 1.2, 1], opacity: [0.35, 0.6, 0.35] }}
+        transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
+        aria-hidden="true"
+      />
+      <motion.div
+        className="absolute -right-20 bottom-0 h-96 w-96 rounded-full bg-teal/20 blur-[140px]"
+        animate={{ scale: [1.1, 1, 1.1], opacity: [0.25, 0.5, 0.25] }}
+        transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
+        aria-hidden="true"
+      />
+
+      <div className="container-shell relative z-10 grid min-h-screen items-center gap-14 pb-24 pt-28 lg:grid-cols-[1.15fr_0.85fr] lg:gap-20">
+        <motion.div
+          initial={{ opacity: 0, y: 28 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, ease: "easeOut" }}
+        >
+          <div className="flex items-center gap-3">
+            <span className="h-2 w-2 rounded-full bg-accent shadow-[0_0_12px_#ff5a36]" />
+            <p className="eyebrow-light">{t("available")}</p>
+          </div>
+
+          <h1 className="display mt-7 text-[3.4rem] leading-[0.95] sm:text-7xl lg:text-[5.5rem]">
+            Hyarlei
+            <br />
+            <span className="text-accent">Silva</span>{" "}
+            <span className="ml-3 align-top font-mono text-sm font-normal tracking-normal text-paper/40 sm:text-base">
+              Freitas
+            </span>
+          </h1>
+
+          <div className="mt-7 flex min-h-[2rem] items-center font-mono text-sm text-paper/70 sm:text-base">
+            <span className="mr-2 text-accent">&gt;</span>
+            <span>{displayText}</span>
+            <motion.span
+              className="ml-1 inline-block h-5 w-2 bg-accent"
+              animate={{ opacity: [1, 0, 1] }}
+              transition={{ duration: 1, repeat: Infinity }}
             />
           </div>
-        </Link>
-      </motion.div>
-    </div>
+
+          <p className="mt-6 max-w-xl text-base leading-relaxed text-paper/60 sm:text-lg">
+            {t("heroLead")}
+          </p>
+
+          <div className="mt-9 flex flex-wrap gap-3">
+            <Link
+              to="portfolio"
+              smooth
+              duration={500}
+              className="btn-primary cursor-pointer"
+            >
+              {t("viewProjects")}
+              <FaArrowDown size={14} />
+            </Link>
+            <a href="/resume.pdf" download className="btn-ghost-light">
+              <MdDownload size={17} />
+              {t("downloadCv")}
+            </a>
+          </div>
+
+          <div className="mt-10 flex items-center gap-5 text-paper/45">
+            <a
+              href={AppConfig.socialLinks.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="GitHub"
+              className="transition-colors hover:text-accent"
+            >
+              <FaGithub size={20} />
+            </a>
+            <a
+              href={AppConfig.socialLinks.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="LinkedIn"
+              className="transition-colors hover:text-accent"
+            >
+              <FaLinkedin size={20} />
+            </a>
+            <span className="font-mono text-[11px] uppercase tracking-widest">
+              {t("location")}
+            </span>
+          </div>
+        </motion.div>
+
+        <motion.aside
+          className="card-dark p-6 sm:p-8"
+          initial={{ opacity: 0, x: 32 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.8, delay: 0.15, ease: "easeOut" }}
+        >
+          <div className="flex items-start justify-between border-b border-paper/10 pb-5">
+            <div>
+              <p className="eyebrow-light">{t("profileCard")}</p>
+              <p className="mt-2 font-display text-xl font-semibold text-paper">
+                {AppConfig.name}
+              </p>
+            </div>
+            <span className="rounded-full border border-accent/30 bg-accent/10 px-3 py-1 font-mono text-[10px] text-accent">
+              PDF / 2026
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-paper/10 sm:mt-6 mt-5">
+            {facts.map((fact) => (
+              <div key={fact.label} className="bg-ink/95 p-4 sm:p-5">
+                <p className="font-display text-2xl font-bold text-accent sm:text-3xl">
+                  {fact.value}
+                </p>
+                <p className="mt-1 text-[11px] leading-snug text-paper/45">
+                  {fact.label}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          <dl className="mt-6 space-y-3 text-sm">
+            <div className="flex justify-between gap-4 border-b border-paper/10 pb-3">
+              <dt className="text-paper/40">{t("focus")}</dt>
+              <dd className="text-right text-paper/80">
+                Node.js · Nest.js · React
+              </dd>
+            </div>
+            <div className="flex justify-between gap-4 border-b border-paper/10 pb-3">
+              <dt className="text-paper/40">Email</dt>
+              <dd className="text-right text-paper/80">{AppConfig.email}</dd>
+            </div>
+            <div className="flex justify-between gap-4">
+              <dt className="text-paper/40">Base</dt>
+              <dd className="text-right text-paper/80">{AppConfig.location}</dd>
+            </div>
+          </dl>
+        </motion.aside>
+      </div>
+
+      <Link
+        to="about"
+        smooth
+        duration={500}
+        aria-label="Ir para a próxima seção"
+        className="absolute bottom-7 left-1/2 z-10 -translate-x-1/2 cursor-pointer text-paper/40 transition-colors hover:text-accent"
+      >
+        <FaArrowDown size={20} />
+      </Link>
+    </section>
   );
 };
 
